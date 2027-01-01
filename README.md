@@ -7,7 +7,8 @@ A small browser game for German articles. Read the noun, pick **der**, **die** o
 ## Play / 怎么玩
 
 - **Computer:** download `dist/Entensprung.html` and double-click it. It is one file and works offline.
-- **Phone / iPad:** open the game from a web address (for example GitHub Pages), then use "Add to Home Screen". After the first visit it also works offline. A downloaded HTML file often does not run properly from the iPhone Files app.
+- **Play online / 在线玩:** https://duck-ai-yy.github.io/entensprung/
+- **Phone / iPad:** open the link above, then use "Add to Home Screen". After the first visit it also works offline. A downloaded HTML file often does not run properly from the iPhone Files app.
 
 Controls: tap the buttons or the pads, or use `1` `2` `3` / arrow keys. `Enter` continues.
 

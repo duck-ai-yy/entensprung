@@ -190,7 +190,7 @@ addEventListener('keydown', e => {
 
 // ---- drawing: a pond in simple perspective
 const c = $('c'), g = c.getContext('2d');
-const Z0 = 3.2, D = 2.2, HOR = .37;
+const Z0 = 3.2, D = 2.2, HOR = .2;
 let W = 0, H = 0, SX = 0, SY = 0, bg;
 const lane = i => i - (N - 1) / 2;
 const at = (x, z) => ({x: W / 2 + x * SX / z, y: H * HOR + SY / z});
@@ -198,7 +198,7 @@ const ell = (x, y, a, b, r = 0) => { g.beginPath(); g.ellipse(x, y, Math.max(0, 
 function size() {
   const r = Math.min(devicePixelRatio || 1, 2);
   W = innerWidth; H = innerHeight; c.width = W * r; c.height = H * r; g.setTransform(r, 0, 0, r, 0, 0);
-  SX = Math.min(W * .9 / N, 250) * (Z0 + D); SY = H * .36 * Z0;
+  SX = Math.min(W * .9 / N, 250) * (Z0 + D); SY = H * .56 * Z0;
   // the still background is painted once
   bg = document.createElement('canvas'); bg.width = c.width; bg.height = c.height;
   const b = bg.getContext('2d'), h = H * HOR; b.scale(r, r);
@@ -229,7 +229,7 @@ function size() {
 }
 function pad(x, z, col, label, alpha, sink = 0) {
   if (z < 1.2) return;
-  const p = at(x, z), rx = .44 * SX / z, ry = Math.min(rx * .5, (at(0, z - .62).y - at(0, z + .62).y) / 2);
+  const p = at(x, z), rx = .44 * SX / z, ry = Math.min(rx * .62, (at(0, z - .85).y - at(0, z + .85).y) / 2);
   const y = p.y + sink * ry * 1.4 + Math.sin(now * 1.6 + x * 2 + z) * ry * .05;
   g.globalAlpha = alpha * (1 - sink);
   g.fillStyle = '#06202d'; ell(p.x, y + ry * .2, rx, ry); g.fill();
@@ -237,7 +237,7 @@ function pad(x, z, col, label, alpha, sink = 0) {
   g.strokeStyle = '#ffffff55'; g.lineWidth = Math.max(1, rx * .025);
   for (let i = 0; i < 7; i++) { const a = i * .9 - .9; g.beginPath(); g.moveTo(p.x, y); g.lineTo(p.x + Math.cos(a) * rx * .85, y + Math.sin(a) * ry * .85); g.stroke(); }
   if (label) {
-    g.font = `800 ${Math.min(rx * .56, ry * 1.25)}px ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif`;
+    g.font = `800 ${Math.min(rx * .62, ry * 1.3)}px ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     g.strokeStyle = '#0b1f30'; g.lineWidth = rx * .09; g.strokeText(label, p.x, y); g.fillStyle = '#fff'; g.fillText(label, p.x, y);
   }
