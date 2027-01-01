@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>Entensprung</title>
+<meta name="claude:search" content="Entensprung is a small German article game. A duck hops across a pond at dusk: read the noun, then tap the der, die or das lily pad. Wrong pads sink, and missed words come back. Has A1, A2 and B1 word lists, sound and Chinese or English hints.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16324a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entensprung">
+<!--pwa--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png"><!--/pwa-->
+<style>
+:root{color-scheme:dark;--ink:#fff8ea;--night:#122a3f;--sun:#ffc24a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--night);color:var(--ink);font:600 17px/1.45 ui-rounded,"SF Pro Rounded",Nunito,"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none}
+#ui button,.list{pointer-events:auto}
+.bar{width:100%;max-width:760px;display:flex;align-items:center;gap:10px}
+.bar button{background:#0b1f30b0;border-radius:22px;padding:0 14px}
+#track{flex:1;height:12px;border-radius:6px;background:#0b1f3090;overflow:hidden}
+#fill{height:100%;width:0;background:var(--sun);border-radius:6px;transition:width .3s}
+#hearts{font-size:20px;letter-spacing:2px;color:#ff7e88;white-space:nowrap}
+#card{margin-top:10px;background:#fff8ea;color:#17293a;border-radius:20px;padding:10px 26px 12px;text-align:center;max-width:min(94vw,560px);box-shadow:0 8px 0 #0b1f3055}
+#noun{font-size:clamp(30px,8.5vw,46px);line-height:1.12;font-weight:800;overflow-wrap:anywhere}
+#gloss{color:#4b5d6b;font-size:16px}
+#hint{font-size:15px;margin-top:4px;color:#17293a}
+#time{height:5px;border-radius:3px;background:#e59a13;margin-top:8px;transform-origin:left}
+.gap{flex:1}
+#combo{font-size:22px;font-weight:800;color:var(--sun);text-shadow:0 2px 0 #0b1f30;height:34px}
+#btns{width:100%;max-width:640px;display:flex;gap:10px}
+#btns button{flex:1;height:74px;border-radius:20px;font-size:26px;font-weight:800;color:#0d1c2a;box-shadow:0 6px 0 #0006}
+#btns button:active{transform:translateY(4px);box-shadow:0 2px 0 #0006}
+.big{width:100%;height:64px;border-radius:20px;background:var(--sun);color:#3a2300!important;font-size:21px!important;font-weight:800!important;box-shadow:0 6px 0 #0006}
+#next{max-width:640px}
+h1{font-size:clamp(40px,12vw,76px);line-height:1;margin:5vh 0 6px;text-align:center;text-shadow:0 4px 0 #0b1f3080}
+.sub{margin:0;text-align:center;text-shadow:0 1px 6px #0b1f30}
+.panel{width:100%;max-width:460px;background:#0d2438ed;border-radius:26px;padding:16px;display:grid;gap:12px}
+.row{display:flex;gap:8px}
+.row button{flex:1;border-radius:14px;background:#24435c;padding:0 6px;font-size:16px}
+.row button[aria-pressed=true]{background:#fff8ea;color:#17293a}
+.row button:disabled{opacity:.45;cursor:default}
+.list{max-height:30vh;overflow-y:auto;display:grid;gap:6px;-webkit-overflow-scrolling:touch}
+.list button{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;background:#1b3850;border-radius:12px;padding:6px 14px}
+.list small{color:#bcd0de;font-size:14px;text-align:right}
+#score{font-size:30px;font-weight:800;text-align:center}
+@media(max-height:520px){#card{margin-top:2px;padding:4px 20px 6px}#noun{font-size:26px}#btns button{height:52px}.big{height:50px}h1{margin:0;font-size:34px}.sub{font-size:14px}.panel{gap:8px;padding:10px;max-width:620px}#combo{height:24px;font-size:17px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="ui">
+  <section id="start" style="display:contents">
+    <div class="bar"><span class="gap"></span><button id="lang">EN</button><button id="snd"></button></div>
+    <h1>Entensprung</h1><p class="sub" data-t="sub"></p><div class="gap"></div>
+    <div class="panel"><div class="row" id="levels"></div><div class="row" id="pace"></div><button class="big" id="go" data-t="go"></button></div>
+  </section>
+  <section id="play" hidden style="display:contents">
+    <div class="bar"><button id="quit" aria-label="Menu">✕</button><div id="track"><div id="fill"></div></div><div id="hearts"></div></div>
+    <div id="card" aria-live="polite"><div id="noun"></div><div id="gloss"></div><div id="hint" hidden></div><div id="time"></div></div>
+    <div class="gap"></div><div id="combo"></div>
+    <div id="btns"></div><button class="big" id="next" data-t="next" hidden></button>
+  </section>
+  <section id="end" hidden style="display:contents">
+    <div class="gap"></div>
+    <div class="panel"><div id="score"></div><p class="sub" id="endsub"></p><div class="list" id="missed"></div><button class="big" id="again" data-t="again"></button><div class="row"><button id="menu" data-t="menu"></button></div></div>
+    <div class="gap"></div>
+  </section>
+</div>
+<script src="words.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
