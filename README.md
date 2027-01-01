@@ -14,7 +14,7 @@ Controls: tap the buttons or the pads, or use `1` `2` `3` / arrow keys. `Enter` 
 
 ## What it does
 
-- 120 common nouns: 40 each for A1, A2 and B1 (levels are approximate, not an official list)
+- 300 common nouns: 100 each for A1, A2 and B1 (levels are approximate, not an official list)
 - Missed words come back in the same run and at the start of later ones
 - Ending rules (`-ung → die`) and notes on weak nouns
 - Optional 8-second timer, German speech (uses your device's voice), Chinese or English hints
